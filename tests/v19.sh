@@ -59,7 +59,7 @@ for unit in apache2.service jenkins.service postfix.service; do
 done
 apache2ctl configtest
 grep -Fxq 'VERSION_CODENAME=trixie' /etc/os-release
-grep -Eq '^turnkey-jenkins-19\.0' /etc/turnkey_version
+grep -Eq '^turnkey-jenkins-19\.(0|1)' /etc/turnkey_version
 test -d /usr/share/webmin/apache
 test -d /usr/share/webmin/postfix
 test -x /usr/local/bin/jenkins-cli
@@ -67,9 +67,9 @@ grep -Fxq 'export JENKINS_HOME=/var/lib/jenkins' /root/.bashrc.d/jenkins
 
 # shellcheck disable=SC1090
 . "$source_file"
-test "$installed_version" = 2.568.2
+test "$installed_version" = 2.580.3
 test "$(dpkg-query -W -f='${Version}' jenkins)" = "$installed_version"
-test "$package_sha256" = abaa015c3a39a8182eed136333d6d0ba055564df37584e699cc9693ad64ad7d5
+test "$package_sha256" = 069e18c613e39d24a3292cf5888faf9df78d2fa9a4db5fa8d820b7cf2ead578a
 test "$(gpg --show-keys --with-colons /usr/share/keyrings/jenkins-keyring.asc |
     awk -F: '$1 == "fpr" && !found { print $10; found = 1 }')" = \
     "$repository_key_fingerprint"

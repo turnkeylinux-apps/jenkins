@@ -1,10 +1,10 @@
 #!/bin/bash -e
 # reconfigure: yes
 # reconfigure-title: Jenkins
-# reconfigure-description: Change the administrator password.
+# reconfigure-description: Change the administrator password or public address.
 # set jenkins admin password
 
 . /etc/default/inithooks
 
 [[ -e $INITHOOKS_CONF ]] && . "$INITHOOKS_CONF"
-APP_PASS="$APP_PASS" "$INITHOOKS_PATH/bin/jenkins.py"
+APP_PASS="$APP_PASS" "$INITHOOKS_PATH/bin/jenkins.py" --domain="${APP_DOMAIN:-}"

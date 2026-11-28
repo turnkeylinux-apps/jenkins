@@ -20,6 +20,8 @@ and on top of that:
      updating Jenkins.
 
    - Jenkins is preconfigured with its own administrator account.
+   - Set the public Jenkins address during first setup, or later through
+     Confconsole Reconfigure, so links in builds use the correct address.
    - Includes Git and Subversion clients and their Jenkins plugins.
    - JENKINS\_HOME configured in environment: /var/lib/jenkins.
    - jenkins-cli bash wrapper script - can now use 'jenkins-cli' instead of

@@ -3,13 +3,15 @@
 NAME="jenkins"
 DOMAIN="$NAME.io"
 URL="https://pkg.$DOMAIN/debian-stable"
-VERSION=2.568.2
-PACKAGE_SHA256=abaa015c3a39a8182eed136333d6d0ba055564df37584e699cc9693ad64ad7d5
+VERSION=2.580.3
+PACKAGE_SHA256=069e18c613e39d24a3292cf5888faf9df78d2fa9a4db5fa8d820b7cf2ead578a
 KEY_URL="$URL/jenkins.io-2026.key"
 KEY_SHA256=d3b7e4096fed593eebdba3a2554c8cb9aafebe736910584e69e924b143e7b3d4
 KEY_FINGERPRINT=5E386EADB55F01504CAE8BCF7198F4B714ABFC68
 SOURCE_RECORD=/usr/local/share/turnkey-jenkins/source
-PLUGIN_UPDATE_CENTER=https://mirror.freedif.org/jenkins/updates/dynamic-stable-2.568.2/update-center.actual.json
+# Use metadata for the previous compatible LTS patch while 2.580.3 metadata
+# is not yet present on the mirror.
+PLUGIN_UPDATE_CENTER=https://mirror.freedif.org/jenkins/updates/dynamic-stable-2.580.2/update-center.actual.json
 CANONICAL_UPDATE_CENTER=https://updates.jenkins.io/update-center.json
 
 USER=admin
@@ -38,6 +40,8 @@ Pin-Priority: 500
 EOF
 
 apt-get -y update
+DEBIAN_FRONTEND=noninteractive apt-get -y --download-only install "$NAME=$VERSION"
+printf '%s  %s\n' "$PACKAGE_SHA256" "/var/cache/apt/archives/jenkins_${VERSION}_all.deb" | sha256sum --check -
 DEBIAN_FRONTEND=noninteractive apt-get -y install "$NAME=$VERSION"
 test "$(dpkg-query -W -f='${Version}' jenkins)" = "$VERSION"
 

@@ -1,3 +1,13 @@
+turnkey-jenkins-19.1 (1) turnkey; urgency=medium
+
+  * Update Jenkins to the official 2.580.3 LTS release, including fixes for
+    security issues affecting the previous release.
+
+  * Configure the public Jenkins address during setup or Reconfigure so build
+    links and JENKINS_URL point to the address users actually access.
+
+ -- Liraz Siri <liraz@liraz.org>  Sat, 28 Nov 2026 15:45:00 +0000
+
 turnkey-jenkins-19.0.3 (1) turnkey; urgency=medium
 
   * Highlights:
