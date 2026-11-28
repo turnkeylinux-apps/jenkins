@@ -6,6 +6,9 @@ turnkey-jenkins-19.1 (1) turnkey; urgency=medium
   * Configure the public Jenkins address during setup or Reconfigure so build
     links and JENKINS_URL point to the address users actually access.
 
+  * Use Jenkins CLI's HTTP transport for the default local backend so it
+    works when the public address differs from localhost.
+
  -- Liraz Siri <liraz@liraz.org>  Sat, 28 Nov 2026 15:45:00 +0000
 
 turnkey-jenkins-19.0.3 (1) turnkey; urgency=medium

@@ -97,6 +97,26 @@ jar --list --file "$CLI_PATH" >/dev/null
 
 cat > /usr/local/bin/jenkins-cli <<EOF
 #!/bin/sh
+use_local_http() (
+    url=\${JENKINS_URL:-}
+    while [ "\$#" -gt 0 ]; do
+        case "\$1" in
+            -http|-ssh|-webSocket) return 1 ;;
+            -s) [ "\$#" -ge 2 ] || return 1; url=\$2; shift 2 ;;
+            -auth|-bearer|-i|-user|-logger) [ "\$#" -ge 2 ] || return 1; shift 2 ;;
+            -noCertificateCheck|-noKeyAuth|-strictHostKey) shift ;;
+            -*) return 1 ;;
+            *) break ;;
+        esac
+    done
+    case "\$url" in
+        http://localhost:8080|http://localhost:8080/|http://127.0.0.1:8080|http://127.0.0.1:8080/) return 0 ;;
+        *) return 1 ;;
+    esac
+)
+if use_local_http "\$@"; then
+    exec java -jar $CLI_PATH -http "\$@"
+fi
 exec java -jar $CLI_PATH "\$@"
 EOF
 
