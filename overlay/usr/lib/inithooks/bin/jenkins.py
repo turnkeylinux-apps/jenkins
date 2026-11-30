@@ -61,11 +61,11 @@ def main():
         if existing == DEFAULT:
             existing = ''
         while True:
-            value = d.get_input('Jenkins address',
+            _, value = d.inputbox('Jenkins address',
                 'Enter the hostname or IP address users will use to reach '
                 'Jenkins. Build links will use this address. Changing it '
                 'restarts Jenkins and may interrupt running builds. '
-                'Leave blank to configure it later.', existing)
+                'Leave blank to configure it later.', existing, 'Apply', '')
             try:
                 domain = site_url(value)
                 break
