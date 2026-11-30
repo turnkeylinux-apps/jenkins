@@ -1,5 +1,8 @@
 turnkey-jenkins-19.1 (1) turnkey; urgency=medium
 
+  * Leave the build-time localhost URL unset until a public Jenkins address
+    is configured, so jobs do not receive a misleading local address.
+
   * Update Jenkins to the official 2.580.3 LTS release, including fixes for
     security issues affecting the previous release.
 

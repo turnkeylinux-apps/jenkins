@@ -57,18 +57,42 @@ class JenkinsUrlTests(unittest.TestCase):
                 self.assertEqual([call.args[0][1] for call in service.call_args_list],
                                  ['show', 'stop', 'start'])
 
-    def test_missing_url_restores_running_service_without_changing_file(self):
+    def test_missing_url_can_be_configured_without_losing_other_settings(self):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / 'location.xml'
             original = '<location><adminAddress>owner@example.test</adminAddress></location>'
             config.write_text(original)
             with patch.object(module, 'CONFIG', config), patch.object(
                     module.subprocess, 'run', return_value=SimpleNamespace(stdout='active\n')) as service:
+                module.set_url('https://server.example.test/')
+                self.assertEqual(module.current_url(), 'https://server.example.test/')
+                self.assertIn('<adminAddress>owner@example.test</adminAddress>',
+                              config.read_text())
+                self.assertEqual([call.args[0][1] for call in service.call_args_list],
+                                 ['show', 'stop', 'start'])
+
+    def test_self_closing_url_can_be_configured(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'location.xml'
+            config.write_text('<location><jenkinsUrl/><adminAddress>owner@example.test'
+                              '</adminAddress></location>')
+            with patch.object(module, 'CONFIG', config), patch.object(
+                    module.subprocess, 'run', return_value=SimpleNamespace(stdout='inactive\n')):
+                module.set_url('https://server.example.test/')
+                self.assertEqual(module.current_url(), 'https://server.example.test/')
+                self.assertIn('<adminAddress>owner@example.test</adminAddress>',
+                              config.read_text())
+
+    def test_duplicate_urls_are_not_modified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'location.xml'
+            original = '<location><jenkinsUrl/><jenkinsUrl/></location>'
+            config.write_text(original)
+            with patch.object(module, 'CONFIG', config), patch.object(
+                    module.subprocess, 'run', return_value=SimpleNamespace(stdout='inactive\n')):
                 with self.assertRaises(RuntimeError):
                     module.set_url('https://server.example.test/')
                 self.assertEqual(config.read_text(), original)
-                self.assertEqual([call.args[0][1] for call in service.call_args_list],
-                                 ['show', 'stop', 'start'])
 
 
 if __name__ == '__main__':

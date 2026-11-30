@@ -62,13 +62,23 @@ def set_url(url):
         subprocess.run(['systemctl', 'stop', 'jenkins'], check=True)
     try:
         original = CONFIG.read_text(encoding='utf-8')
-        ElementTree.fromstring(original)
-        updated, count = re.subn(r'(<jenkinsUrl>).*?(</jenkinsUrl>)',
-                                  lambda m: m[1] + url + m[2], original,
+        root = ElementTree.fromstring(original)
+        if len(root.findall('jenkinsUrl')) > 1:
+            raise RuntimeError('Jenkins URL setting is duplicated')
+        element = '<jenkinsUrl>' + url + '</jenkinsUrl>'
+        updated, count = re.subn(r'<jenkinsUrl\s*/>|<jenkinsUrl>.*?</jenkinsUrl>',
+                                  lambda _: element, original,
                                   count=1, flags=re.DOTALL)
-        if count != 1:
-            raise RuntimeError('Jenkins URL setting is missing from its configuration')
-        ElementTree.fromstring(updated)
+        if count == 0:
+            closing = '</' + root.tag + '>'
+            if not original.rstrip().endswith(closing):
+                raise RuntimeError('Jenkins location configuration has an unexpected format')
+            position = original.rfind(closing)
+            updated = original[:position] + '  ' + element + '\n' + original[position:]
+        updated_root = ElementTree.fromstring(updated)
+        values = updated_root.findall('jenkinsUrl')
+        if len(values) != 1 or (values[0].text or '') != url:
+            raise RuntimeError('Jenkins URL setting could not be updated')
         metadata = CONFIG.stat()
         fd, temporary = tempfile.mkstemp(prefix='.jenkins-location-', dir=CONFIG.parent)
         try:

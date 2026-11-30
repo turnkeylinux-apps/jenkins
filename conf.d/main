@@ -218,6 +218,15 @@ if (Jenkins.get().updateCenter.getSite(UpdateCenter.ID_DEFAULT).url !=
         'https://updates.jenkins.io/update-center.json') {
     throw new IllegalStateException('Canonical Jenkins update center was not restored')
 }
+
+// The setup wizard needed a local address during the build. A new server's
+// public address is not known until its owner configures it.
+def location = jenkins.model.JenkinsLocationConfiguration.get()
+location.setUrl(null)
+location.save()
+if (location.getUrl() != null) {
+    throw new IllegalStateException('Build-only Jenkins address was not cleared')
+}
 EOF
 
 service apache2 stop
