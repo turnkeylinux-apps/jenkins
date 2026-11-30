@@ -58,14 +58,16 @@ def main():
         if 'd' not in locals():
             d = Dialog('TurnKey Linux - First boot configuration')
         existing = current_url()
+        blank_hint = ('Leave blank to keep the current address.' if existing
+                      else 'Leave blank to configure it later.')
         if existing == DEFAULT:
             existing = ''
         while True:
             _, value = d.inputbox('Jenkins address',
                 'Enter the hostname or IP address users will use to reach '
                 'Jenkins. Build links will use this address. Changing it '
-                'restarts Jenkins and may interrupt running builds. '
-                'Leave blank to configure it later.', existing, 'Apply', '')
+                'restarts Jenkins and may interrupt running builds. ' +
+                blank_hint, existing, 'Apply', '')
             try:
                 domain = site_url(value)
                 break
