@@ -71,6 +71,16 @@ class JenkinsUrlTests(unittest.TestCase):
                 self.assertEqual([call.args[0][1] for call in service.call_args_list],
                                  ['show', 'stop', 'start'])
 
+    def test_self_closing_root_can_be_configured(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'location.xml'
+            config.write_text("<?xml version='1.1' encoding='UTF-8'?>\n"
+                              '<jenkins.model.JenkinsLocationConfiguration/>')
+            with patch.object(module, 'CONFIG', config), patch.object(
+                    module.subprocess, 'run', return_value=SimpleNamespace(stdout='inactive\n')):
+                module.set_url('https://server.example.test/')
+                self.assertEqual(module.current_url(), 'https://server.example.test/')
+
     def test_self_closing_url_can_be_configured(self):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / 'location.xml'

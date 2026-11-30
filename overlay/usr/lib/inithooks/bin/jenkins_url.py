@@ -71,10 +71,14 @@ def set_url(url):
                                   count=1, flags=re.DOTALL)
         if count == 0:
             closing = '</' + root.tag + '>'
-            if not original.rstrip().endswith(closing):
+            if original.rstrip().endswith('/>') and len(root) == 0:
+                position = original.rfind('/>')
+                updated = original[:position] + '>\n  ' + element + '\n' + closing + original[position + 2:]
+            elif original.rstrip().endswith(closing):
+                position = original.rfind(closing)
+                updated = original[:position] + '  ' + element + '\n' + original[position:]
+            else:
                 raise RuntimeError('Jenkins location configuration has an unexpected format')
-            position = original.rfind(closing)
-            updated = original[:position] + '  ' + element + '\n' + original[position:]
         updated_root = ElementTree.fromstring(updated)
         values = updated_root.findall('jenkinsUrl')
         if len(values) != 1 or (values[0].text or '') != url:
