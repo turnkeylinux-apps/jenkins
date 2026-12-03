@@ -240,5 +240,7 @@ find /etc/systemd/system/jenkins.service.d/timeout.conf \
 systemctl daemon-reload
 test ! -e /etc/systemd/system/jenkins.service.d/timeout.conf
 
-sed -i 's/^#\(LimitNOFILE\)/\1/' /etc/systemd/system/multi-user.target.wants/jenkins.service
+# Keep the package's enablement link intact so Jenkins starts on boot.
+systemctl enable jenkins.service
+test -L /etc/systemd/system/multi-user.target.wants/jenkins.service
 find "$COOKIES" -maxdepth 0 -type f -delete

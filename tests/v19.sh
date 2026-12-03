@@ -57,6 +57,9 @@ trap 'printf "test_failure line=%s status=%s command=%q\n" "$LINENO" "$?" "$BASH
 for unit in apache2.service jenkins.service postfix.service; do
     systemctl --quiet is-active "$unit"
 done
+systemctl --quiet is-enabled jenkins.service
+test -L /etc/systemd/system/multi-user.target.wants/jenkins.service
+test "$(systemctl show --property=LimitNOFILE --value jenkins.service)" = 8192
 apache2ctl configtest
 grep -Fxq 'VERSION_CODENAME=trixie' /etc/os-release
 grep -Eq '^turnkey-jenkins-19\.(0|1)' /etc/turnkey_version
